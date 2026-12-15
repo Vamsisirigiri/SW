@@ -37,15 +37,45 @@ document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
     });
 });
 
-// Navbar scroll effect
-window.addEventListener('scroll', function() {
+// Navbar + scroll-to-top (shared scroll handler)
+const scrollToTopBtn = document.getElementById('scrollToTopBtn');
+const SCROLL_TOP_SHOW = 320;
+
+function getScrollProgress() {
+    const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+    if (scrollHeight <= 0) {
+        return 0;
+    }
+    return Math.min(1, Math.max(0, window.scrollY / scrollHeight));
+}
+
+function updateScrollUi() {
     const navbar = document.getElementById('navbar');
     if (window.scrollY > 100) {
         navbar.classList.add('scrolled');
     } else {
         navbar.classList.remove('scrolled');
     }
-});
+
+    if (scrollToTopBtn) {
+        const progress = getScrollProgress();
+        scrollToTopBtn.style.setProperty('--scroll-progress', progress.toFixed(4));
+        scrollToTopBtn.classList.toggle('visible', window.scrollY > SCROLL_TOP_SHOW);
+    }
+}
+
+window.addEventListener('scroll', updateScrollUi, { passive: true });
+updateScrollUi();
+
+if (scrollToTopBtn) {
+    scrollToTopBtn.addEventListener('click', function() {
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({
+            top: 0,
+            behavior: prefersReducedMotion ? 'auto' : 'smooth'
+        });
+    });
+}
 
 // Scroll animations
 const observerOptions = {
